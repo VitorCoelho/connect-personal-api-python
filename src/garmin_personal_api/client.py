@@ -21,7 +21,7 @@ import math
 import os
 from collections.abc import Mapping, Sequence
 from copy import deepcopy
-from datetime import date
+from datetime import date, datetime
 from time import monotonic
 from typing import Any
 from urllib.parse import urlencode
@@ -340,4 +340,7 @@ class GarminPersonalApiClient:
 
 def _iso(value: str | date) -> str:
     """Format a date as YYYY-MM-DD; strings are passed through to the API unchanged."""
+    # datetime is a subclass of date, and its isoformat() would include the time.
+    if isinstance(value, datetime):
+        return value.date().isoformat()
     return value.isoformat() if isinstance(value, date) else value

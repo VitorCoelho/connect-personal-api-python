@@ -17,7 +17,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Any
 
 import pytest
@@ -466,6 +466,19 @@ def test_sport_filters_are_logged_as_repeated_query_parameters(
         f"GET /metrics-service/metrics/maxmet/daily/{START}/{END}"
         "?sport=RUNNING&sport=CYCLING"
     ) in caplog.text
+
+
+def test_datetime_arguments_are_sent_as_calendar_dates(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    client = GarminPersonalApiClient("token", session=StubSession(make_response({})))
+
+    with caplog.at_level("INFO", logger="garmin_personal_api.client"):
+        client.get_daily_steps(datetime(2026, 8, 20, 13, 45), datetime(2026, 8, 24, 7, tzinfo=UTC))
+        client.get_daily_sleep(datetime(2026, 8, 24, 23, 59, 59))
+
+    assert f"GET /usersummary-service/stats/steps/daily/{START}/{END}" in caplog.text
+    assert f"GET /sleep-service/sleep/dailySleep?date={END}" in caplog.text
 
 
 def test_update_bearer_token_is_used_for_subsequent_requests() -> None:
